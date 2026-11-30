@@ -1,26 +1,30 @@
-# VAII cvičenie 08
+# VAII cvičenie 09
 
 Momentálne je otvorená vetva __MASTER__, ktorá obsahuje _štartér_. Riešenie obsahuje vetva __SOLUTION__.
 
 ## Zadanie
 
-Východiskom je aplikácia z cvičenia 07. Prezentáciu obrázkov vytvorte ako lightbox otvorený zo stránky s príspevkami,
-nie ako samostatnú stránku.
+Východiskom je aplikácia z cvičenia 08. Doplnite prihlasovanie použivateľov. Autorizáciu pre pridávanie a editáciu príspevkov. 
+Používateľ, ktorý nie je prihlásený, môže len prezerať príspevky. Prihlásený používateľ môže pridávať a editovať svoje príspevky.
 
-1. Na stranku s prispevkami pridajte tlačidlo **Slideshow**.
-2. Pripravte JavaScriptový súbor a vytvorte v ňom triedy `Slideshow` a `Slide`.
-3. Prilinkujte skript do aplikácie.
-4. Pripravte inicializáciu prezentácie, ktorá zo stránky načíta zoznam slajdov (na základe dát v HTML). Každý slajd obsahuje obrázok a jeho popis.
-5. Po kliknutí na tlačidlo **Slideshow** inicializujte prezentáciu: načítajte zoznam obrázkov a vytvorte z nich
-   slajdy. Podľa ukážok v súboroch `snippets/slideshow.html` a `snippets/slideshow.css` vytvorte celú HTML štruktúru
-   lightboxu pomocou JavaScriptu a zobrazte v ňom prvý obrázok cez celú stránku.
-6. Pridajte obsluhu tlačidiel **Ďalej** a **Späť**, aby používateľ mohol prejsť na nasledujúci alebo predchádzajúci
-   obrázok. Zabezpečte prechod z posledného obrázka na prvý a opačne.
-7. Umožnite ovládanie prezentácie klávesnicou: šípkami doľava a doprava prepínajte obrázky a klávesom **Esc**
-   zatvorte lightbox.
-8. Doplňte automatické prepínanie obrázkov pomocou časovača. Nastavte interval tak, aby sa dal jednoducho zmeniť,
-   a po poslednom obrázku pokračujte prvým.
-9. Pri každom slajde zobrazte jeho popis.
+1. Prihlasovanie
+    - Vytvorte potomka triedy `SessionAuthenticator` a upravte proces prihlasovania tak, aby bol používateľ prihlásený ak sa jeho login a heslo rovnajú.
+    - Opravte nastavenia aplikácie tak, aby sa používal nový spôsob prihlásenia.
+    - Položku pre pridanie postu zobrazte iba prihláseným.
+    - Všetky akcie (okrem index) v kontrolery postov budú iba pre prihlásených
+
+2. Zobrazte autora postu
+    - Upravte model pre posty tak, aby si pamätal login jeho autora
+    - Autora zobrazte v postoch na home page
+    - Autora doplníme pri pridávaní nového postu
+
+3. Oprava lajkovania
+    - Upravte logiku lajkovania tak, aby lajkovať mohol len prihlásený používateľ
+    - Upravte logiku lajkovania tak, aby používateľ mohol lajknúť príspevok len raz
+
+4. Pridanie authorizacie
+    - Update a Delete operácie nad postom, môže len jeho prihlásený autor
+    - Doplňte príslušné akcie k postom na úvodnej stránke
 
 ## Použitý framework
 
