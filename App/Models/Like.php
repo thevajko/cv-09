@@ -27,7 +27,20 @@ class Like extends Model
     /**
      * Name of the user who liked the post.
      */
-    protected string $liker = '';
+    protected ?string $liker = null;
+
+    public static function toggleForPost(int $postId, string $username): void
+    {
+        $likes = self::getAll('`post_id` = ? AND `liker` = ?', [$postId, $username], limit: 1);
+        if (count($likes) > 0) {
+            $likes[0]->delete();
+        } else {
+            $like = new self();
+            $like->setPostId($postId);
+            $like->setLiker($username);
+            $like->save();
+        }
+    }
 
     /**
      * Returns the primary key of the like.
@@ -63,9 +76,9 @@ class Like extends Model
     /**
      * Returns the name of the user who liked the post.
      *
-     * @return string The user name.
+     * @return string|null The user name, or null for a legacy anonymous like.
      */
-    public function getLiker(): string
+    public function getLiker(): ?string
     {
         return $this->liker;
     }

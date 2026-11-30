@@ -37,6 +37,18 @@ class Post extends Model
      */
     protected string $picture = '';
 
+    protected ?string $author = null;
+
+    public function getAuthor(): ?string
+    {
+        return $this->author;
+    }
+
+    public function setAuthor(string $author): void
+    {
+        $this->author = $author;
+    }
+
     /**
      * Returns the primary key of the post.
      *
@@ -96,6 +108,15 @@ class Post extends Model
      */
     public function getLikeCount(): int
     {
-        return Like::getCount('`post_id` = ?', [$this->id]);
+        //return Like::getCount('`post_id` = ?', [$this->id]);
+        return count($this->getAllRelated(Like::class, 'post_id'));
+    }
+
+    public function isLikedBy(string $username): bool
+    {
+        //Pomale
+        //return Like::getCount('`post_id` = ? AND `liker` = ?', [$this->id, $username]) > 0;
+        return count($this->getAllRelated(Like::class, 'post_id',  where: '`liker` = ?', whereParams: [$username])) > 0;
+
     }
 }

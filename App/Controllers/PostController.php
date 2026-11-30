@@ -18,6 +18,11 @@ use Framework\Http\Responses\Response;
  */
 class PostController extends BaseController
 {
+    public function authorize(Request $request, string $action): bool
+    {
+        return $action === 'index' || $this->user->isLoggedIn();
+    }
+
     /**
      * Displays all posts.
      *
@@ -46,7 +51,7 @@ class PostController extends BaseController
      */
     public function edit(Request $request): Response
     {
-        return $this->html(['post' => $this->findPost($request)]);
+        return $this->html(['post' => $this->findOwnPost($request)]);
     }
 
     /**
@@ -59,7 +64,13 @@ class PostController extends BaseController
      */
     public function save(Request $request): Response
     {
-        $post = (int)$request->value('id') > 0 ? $this->findPost($request) : new Post();
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+        $post = (int)$request->value('id') > 0 ? $this->findOwnPost($request) : new Post();
+        if ($post->getId() === null) {
+            $post->setAuthor($this->user->getName());
+        }
         $post->setFromRequest($request);
 
         $errors = $this->formErrors($request, $post->getId() === null);
@@ -100,7 +111,7 @@ class PostController extends BaseController
         if (!$request->isPost()) {
             throw new HttpException(405);
         }
-        $post = $this->findPost($request);
+        $post = $this->findOwnPost($request);
         $post->delete();
         $this->deletePicture($post->getPicture());
 
@@ -108,7 +119,7 @@ class PostController extends BaseController
     }
 
     /**
-     * Saves a like of a post and redirects to the list of posts. The like is saved every time the user clicks.
+     * Adds or removes a user's like of a post and redirects to the list of posts.
      *
      * @return Response The redirect response to the list of posts.
      * @throws HttpException If the post does not exist or the request is not POST.
@@ -120,10 +131,7 @@ class PostController extends BaseController
         }
         $post = $this->findPost($request);
 
-        $like = new Like();
-        $like->setPostId($post->getId());
-        $like->setLiker('Anonym');
-        $like->save();
+        Like::toggleForPost($post->getId(), $this->user->getName());
 
         return $this->redirect($this->url('post.index'));
     }
@@ -138,6 +146,15 @@ class PostController extends BaseController
         $post = Post::getOne((int)$request->value('id'));
         if ($post === null) {
             throw new HttpException(404, 'Príspevok neexistuje.');
+        }
+        return $post;
+    }
+
+    private function findOwnPost(Request $request): Post
+    {
+        $post = $this->findPost($request);
+        if ($post->getAuthor() !== $this->user->getName()) {
+            throw new HttpException(403);
         }
         return $post;
     }
