@@ -27,6 +27,7 @@ class PostController extends BaseController
      * Displays all posts.
      *
      * @return Response The response object containing the rendered list of posts.
+     * @throws \Exception
      */
     public function index(Request $request): Response
     {

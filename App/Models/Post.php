@@ -105,6 +105,7 @@ class Post extends Model
      * Returns the number of likes of the post.
      *
      * @return int The number of likes.
+     * @throws \Exception
      */
     public function getLikeCount(): int
     {
@@ -112,9 +113,14 @@ class Post extends Model
         return count($this->getAllRelated(Like::class, 'post_id'));
     }
 
+    /**
+     * @param string $username
+     * @return bool
+     * @throws \Exception
+     */
     public function isLikedBy(string $username): bool
     {
-        //Pomale
+        //Pomalé
         //return Like::getCount('`post_id` = ? AND `liker` = ?', [$this->id, $username]) > 0;
         return count($this->getAllRelated(Like::class, 'post_id',  where: '`liker` = ?', whereParams: [$username])) > 0;
 
